@@ -1,0 +1,5 @@
+service odm.post_boot /system/bin/sh -c /odm/bin/init.kernel.post_boot-kera_default_3_4_1.sh
+    user root
+    group root
+    oneshot
+    seclabel u:r:recovery:s0

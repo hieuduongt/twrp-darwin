@@ -1,0 +1,5 @@
+stock/
+out/
+logs/
+reference/
+.DS_Store
