@@ -38,11 +38,11 @@ bash /mnt/mac/Users/hieuduongit/Data/Projects/poco-x8s/twrp-darwin/scripts/vm-bu
 
 ## Thử trên máy
 
-Bootloader phải mở khoá. Ảnh TWRP không chứa kernel (giống recovery gốc), nên `fastboot boot` không dùng được trực tiếp. Bản `out/twrp-darwin-testboot-20261224.img` là cùng ramdisk đó cộng thêm kernel gốc, chỉ để boot thử từ RAM mà không ghi phân vùng nào:
+Bootloader phải mở khoá. Ảnh TWRP không chứa kernel (giống recovery gốc), nên `fastboot boot` không dùng được trực tiếp. Bản `out/twrp-darwin-testboot-20261224-0251.img` là cùng ramdisk đó cộng thêm kernel gốc, chỉ để boot thử từ RAM mà không ghi phân vùng nào:
 
 ```bash
 adb reboot bootloader
-fastboot boot out/twrp-darwin-testboot-20261224.img
+fastboot boot out/twrp-darwin-testboot-20261224-0251.img
 ```
 
 `fastboot boot` không được thì flash vào phân vùng `recovery` của slot đang chạy; `stock/recovery.img` là bản để khôi phục:
@@ -62,3 +62,4 @@ fastboot flash recovery_b stock/recovery.img
 - Giải mã `/data` bằng PIN khoá màn hình thành công (FBE v2/wrappedkey qua KeyMint + Gatekeeper + Weaver eSE).
 - `touch_report`, `vibratorfeature`, `weaver`, `secure_element`, `keymint`, `gatekeeper`, `qseecomd` đều chạy ổn định.
 - Wi‑Fi trong TWRP đang tắt (chưa xác định module `qca_cld3_*` của darwin).
+- Branding TWRP tuỳ chỉnh đã xác minh trực tiếp trên máy: splash hiển thị chữ **TWRP** (thay cho YARP của GUI2 gốc) kèm dòng **"Build for darwin by HieuDuongIT"**, tiêu đề màn hình chính cũng là "TWRP". Ảnh chữ được tạo bởi `patches/gui2-splash/gen_twrp_splash.py` và áp dụng mỗi lần build bởi `scripts/vm-apply-twrp-branding.sh` (được gọi từ `vm-build-twrp.sh`); kiểm tra nhanh bằng `strings system/lib64/libgui2.so | grep -c YARP` phải bằng 0.
