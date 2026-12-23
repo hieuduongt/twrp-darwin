@@ -59,8 +59,7 @@ AB_OTA_PARTITIONS += \
     system_ext \
     system_dlkm \
     vendor \
-    vendor_dlkm \
-    mi_ext
+    vendor_dlkm
 
 # Verified Boot
 BOARD_AVB_ENABLE := true
@@ -83,7 +82,7 @@ BOARD_RECOVERYIMAGE_PARTITION_SIZE := 104857600
 BOARD_SUPER_PARTITION_SIZE := 13690208256
 BOARD_SUPER_PARTITION_GROUPS := qti_dynamic_partitions
 BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 13679722496
-BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := system system_ext product vendor vendor_dlkm odm system_dlkm mi_ext
+BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := system system_ext product vendor vendor_dlkm odm system_dlkm
 
 # System as root
 BOARD_ROOT_EXTRA_FOLDERS := firmware persist

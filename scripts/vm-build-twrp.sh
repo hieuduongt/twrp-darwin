@@ -12,10 +12,6 @@ mkdir -p device/xiaomi
 rsync -a --delete "$PROJ/device/xiaomi/darwin/" device/xiaomi/darwin/
 
 export ALLOW_MISSING_DEPENDENCIES=true
-export USE_CCACHE=1
-export CCACHE_EXEC="$(command -v ccache)"
-export CCACHE_DIR="$HOME/.ccache"
-ccache -M 20G >/dev/null
 
 set +u
 source build/envsetup.sh
