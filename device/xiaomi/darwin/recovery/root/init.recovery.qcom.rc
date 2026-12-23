@@ -71,6 +71,14 @@ on boot
 # qseecomd is up, so the HALs that reach a trustlet through it can follow.
 on property:vendor.sys.listeners.registered=true
     start vendor.gatekeeper_default
+
+# secure_element identifies the eSE hardware through its TrustZone applet,
+# which QSEECom loads from the modem firmware image mounted in the
+# twrp.modules.loaded block below. Starting it on
+# vendor.sys.listeners.registered (before that mount) makes eseGetVendorId
+# fail with "Unknown eSE HW", isCardPresent return false and weaver -
+# therefore FBE decryption - unusable. Start it once firmware is mounted.
+on property:twrp.firmware.mounted=true
     start vendor.secure_element
 
 on property:twrp.modules.loaded=true
