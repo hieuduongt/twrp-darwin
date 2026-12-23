@@ -38,7 +38,14 @@ bash /mnt/mac/Users/hieuduongit/Data/Projects/poco-x8s/twrp-darwin/scripts/vm-bu
 
 ## Thử trên máy
 
-Bootloader phải mở khoá. Ảnh TWRP không chứa kernel (giống recovery gốc), nên `fastboot boot` không dùng được. Flash vào phân vùng `recovery` của slot đang chạy; `stock/recovery.img` là bản để khôi phục:
+Bootloader phải mở khoá. Ảnh TWRP không chứa kernel (giống recovery gốc), nên `fastboot boot` không dùng được trực tiếp. Bản `out/twrp-darwin-testboot-20261224.img` là cùng ramdisk đó cộng thêm kernel gốc, chỉ để boot thử từ RAM mà không ghi phân vùng nào:
+
+```bash
+adb reboot bootloader
+fastboot boot out/twrp-darwin-testboot-20261224.img
+```
+
+`fastboot boot` không được thì flash vào phân vùng `recovery` của slot đang chạy; `stock/recovery.img` là bản để khôi phục:
 
 ```bash
 adb reboot bootloader
