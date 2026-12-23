@@ -11,6 +11,9 @@ cd "$SRC"
 mkdir -p device/xiaomi
 rsync -a --delete "$PROJ/device/xiaomi/darwin/" device/xiaomi/darwin/
 
+# Rebrand GUI2 splash/strings from YARP to TWRP.
+bash "$PROJ/scripts/vm-apply-twrp-branding.sh"
+
 export ALLOW_MISSING_DEPENDENCIES=true
 
 set +u
