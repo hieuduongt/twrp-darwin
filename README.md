@@ -56,10 +56,9 @@ fastboot reboot recovery
 fastboot flash recovery_b stock/recovery.img
 ```
 
-## Cần kiểm tra trên máy thật
+## Đã kiểm chứng trên máy thật (2026-12-24)
 
-- Độ sáng tối đa: `cat /sys/class/backlight/panel0-backlight/max_brightness` (đang đặt 2047; vendor có cấu hình 8191).
-- Cảm ứng: `touch_report` là binary của cây tham chiếu chạy trên `libtouchreport*.so` của darwin. Nếu không chạm được, xem `logcat` / `dmesg | grep -i syna`.
-- Rung: `/sys/bus/i2c/drivers/fs_haptic/4-0076` có tồn tại không.
-- Giải mã `/data`: xem `/tmp/recovery.log` cho `qseecomd`, `keymint`, `weaver`.
+- Boot vào TWRP ổn định, giao diện hiển thị, cảm ứng hoạt động, độ sáng đúng thang `panel0-backlight` (max 16383).
+- Giải mã `/data` bằng PIN khoá màn hình thành công (FBE v2/wrappedkey qua KeyMint + Gatekeeper + Weaver eSE).
+- `touch_report`, `vibratorfeature`, `weaver`, `secure_element`, `keymint`, `gatekeeper`, `qseecomd` đều chạy ổn định.
 - Wi‑Fi trong TWRP đang tắt (chưa xác định module `qca_cld3_*` của darwin).
