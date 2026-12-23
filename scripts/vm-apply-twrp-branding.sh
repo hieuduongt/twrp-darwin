@@ -25,7 +25,7 @@ sed -i 's/^a .*/a 310 401/' "$SPLASH/layout.txt"
 
 # --- Display strings in the GUI2 sources.
 grep -rl "YARP" "$GUI2" --include="*.cpp" --include="*.hpp" --include="*.h" \
-  | xargs -r sed -i 's/YARP/TWRP/g'
+  | xargs -r sed -i 's/YARP/TWRP/g' || true
 # Credit line as the home page summary under the TWRP title.
 sed -i 's/create_page_scaffold(page_kind::HOME, true, "TWRP", "",/create_page_scaffold(page_kind::HOME, true, "TWRP", "Build for darwin by HieuDuongIT",/' \
   "$GUI2/gui2.cpp"
