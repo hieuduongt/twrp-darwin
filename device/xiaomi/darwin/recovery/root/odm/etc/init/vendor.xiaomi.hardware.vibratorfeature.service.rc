@@ -90,7 +90,7 @@ service odm.vibratorfeature-service /odm/bin/hw/vendor.xiaomi.hardware.vibratorf
     class hal
     user root
     group root input audio
-    onrestart restart vibratorfeature
+    onrestart restart odm.vibratorfeature-service
     setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/odm/lib64:/system/lib64:/sbin
     setenv RICHTAP_DEVICE_PATH /dev/qcom_haptic
     disabled

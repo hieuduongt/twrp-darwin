@@ -52,6 +52,15 @@ on fs
 
 on post-fs
     mkdir /usbotg
+
+# The odm.* services below execute binaries and libraries from the ramdisk
+# /odm tree. Starting them at post-fs (as the reference tree does via its
+# variant script) keeps the real /odm partition busy when ProcessFstab
+# tries to unmount it during module loading, which fails fstab processing
+# and makes init restart the recovery process in a tight loop.
+# twrp.storage.ready is only published after fstab processing finishes,
+# so it is the earliest point where starting them is safe.
+on property:twrp.storage.ready=1
     start odm.vibratorfeature-service
     start odm.touch_report
     start odm.weaver-service

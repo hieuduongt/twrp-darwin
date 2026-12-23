@@ -134,8 +134,8 @@ TW_INCLUDE_FASTBOOTD := true
 TW_THEME := portrait_hdpi
 TW_FRAMERATE := 120
 TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
-TW_MAX_BRIGHTNESS := 2047
-TW_DEFAULT_BRIGHTNESS := 600
+TW_MAX_BRIGHTNESS := 16383
+TW_DEFAULT_BRIGHTNESS := 6000
 
 # Other TWRP Configurations
 RECOVERY_SDCARD_ON_DATA := true
