@@ -1,65 +1,133 @@
-# TWRP cho POCO X8s (`darwin`)
+# TWRP for POCO X8s (`darwin`)
 
-## Thiết bị
+**[English](#english) | [Tiếng Việt](#tiếng-việt)**
 
-| | |
+---
+
+<a name="english"></a>
+## English
+
+Build scripts, custom TWRP splash branding (`Build for darwin by HieuDuongIT`), and TWRP 16.0 device tree for **POCO X8s** (`darwin`, model `2609CPC5FG`).
+
+- **Download prebuilt image:** [GitHub Releases](https://github.com/hieuduongt/twrp-darwin/releases)
+- **Standalone TWRP device tree:** [hieuduongt/twrp_device_xiaomi_darwin](https://github.com/hieuduongt/twrp_device_xiaomi_darwin) (`twrp-16.0`)
+- **AOSP / petalOS device tree:** [hieuduongt/android_device_xiaomi_darwin](https://github.com/hieuduongt/android_device_xiaomi_darwin) (`petal-23.2`)
+
+### Device Specifications
+
+| Spec | Details |
 |---|---|
-| SoC | Snapdragon SM7750, nền tảng `sun`, biến thể vendor `kera` |
-| Android | 16 (HyperOS 3, `OS3.0.308.0.WETMIXM`), vendor SDK 35 |
+| SoC | Qualcomm Snapdragon SM7750 (`sun` platform, `kera` vendor variant) |
+| Stock Base | Android 16 / HyperOS 3 (`OS3.0.308.0.WETMIXM`), vendor SDK 35 |
 | Kernel | GKI `6.6.118-android15-8` |
-| Phân vùng | A/B, Virtual A/B (nén LZ4), dynamic `super` 13 690 208 256 byte |
-| Recovery | phân vùng `recovery` riêng 100 MB, header v4, **chỉ ramdisk** (kernel lấy từ `boot`) |
-| Mã hoá | FBE v2 + metadata, wrappedkey, KeyMint QTI + Weaver/StrongBox Thales eSE |
-| Màn hình | 1220×2656, 520 dpi, `panel0-backlight` |
-| Cảm ứng | Synaptics THP (`synaptics_tcm2.ko`, `xiaomi_touch.ko`) |
-| Rung | `fs3002_haptic.ko` (i2c `4-0076`) + `qcom-hv-haptics.ko` |
+| Partitions | A/B, Virtual A/B (LZ4), dynamic `super` (13,690,208,256 bytes) |
+| Recovery | Dedicated 100 MB `recovery` partition, header v4, ramdisk-only |
+| Encryption | FBE v2 + metadata, wrappedkey, QTI KeyMint + Thales eSE Weaver |
+| Display | 1220×2656, 520 dpi, `panel0-backlight` (max 16383) |
+| Touch | Synaptics THP (`synaptics_tcm2.ko`, `xiaomi_touch.ko`) |
+| Haptics | `fs3002_haptic.ko` + `qcom-hv-haptics.ko` |
 
-## Cấu trúc
+### Repository Structure
 
-| Đường dẫn | Nội dung |
-|---|---|
-| `device/xiaomi/darwin` | Device tree TWRP (sửa ở đây) |
-| `reference/sm8750_thales` | Cây gốc tham chiếu: [YuKongA/twrp_device_xiaomi_sm8750_thales](https://github.com/YuKongA/twrp_device_xiaomi_sm8750_thales) |
-| `stock/` | Ảnh gốc trích từ OTA: `recovery`, `boot`, `vendor_boot`, `dtbo`, `vbmeta`, `vendor`, `odm`, `vendor_dlkm`, `system_dlkm`, `modem` |
-| `stock/recovery-ramdisk/` | Ramdisk recovery gốc đã giải nén |
-| `scripts/vm-sync-twrp.sh` | Sync source TWRP (manifest `twrp-16.0`) vào `~/twrp` trong VM |
-| `scripts/vm-build-twrp.sh` | Chép device tree vào source và build `recovery.img` |
-| `out/` | `recovery.img` đã build |
+- `device/xiaomi/darwin/` — TWRP device tree (mirrored to [twrp_device_xiaomi_darwin](https://github.com/hieuduongt/twrp_device_xiaomi_darwin))
+- `patches/gui2-splash/` — Custom TWRP splash generator (`Build for darwin by HieuDuongIT`)
+- `scripts/vm-sync-twrp.sh` — Syncs [TWRP-Test/platform_manifest_twrp_aosp](https://github.com/TWRP-Test/platform_manifest_twrp_aosp) (`twrp-16.0`)
+- `scripts/vm-apply-twrp-branding.sh` — Replaces default GUI2 YARP branding with TWRP
+- `scripts/vm-build-twrp.sh` — Copies the device tree, applies branding, and builds `recovery.img`
 
-Trong VM `aosp`: `~/twrp` là source TWRP, `~/darwin-dump/{vendor,odm,vendor_dlkm,system_dlkm,modem}` là vendor gốc đã giải nén (dùng để lấy blob).
-
-## Build
+### Build
 
 ```bash
-orb -m aosp
-bash /mnt/mac/Users/hieuduongit/Data/Projects/poco-x8s/twrp-darwin/scripts/vm-sync-twrp.sh   # chỉ lần đầu
-bash /mnt/mac/Users/hieuduongit/Data/Projects/poco-x8s/twrp-darwin/scripts/vm-build-twrp.sh
+bash scripts/vm-sync-twrp.sh   # first time only
+bash scripts/vm-build-twrp.sh
 ```
 
-## Thử trên máy
+### Flashing
 
-Bootloader phải mở khoá. Ảnh TWRP không chứa kernel (giống recovery gốc), nên `fastboot boot` không dùng được trực tiếp. Bản `out/twrp-darwin-testboot-20261224-0251.img` là cùng ramdisk đó cộng thêm kernel gốc, chỉ để boot thử từ RAM mà không ghi phân vùng nào:
-
-```bash
-adb reboot bootloader
-fastboot boot out/twrp-darwin-testboot-20261224-0251.img
-```
-
-`fastboot boot` không được thì flash vào phân vùng `recovery` của slot đang chạy; `stock/recovery.img` là bản để khôi phục:
+Bootloader must be unlocked. Flash to the active `recovery` slot:
 
 ```bash
 adb reboot bootloader
 fastboot getvar current-slot
-fastboot flash recovery_b out/twrp-darwin-<stamp>.img   # đổi _b theo current-slot
+fastboot flash recovery_<slot> twrp-darwin-20261224-0251.img   # e.g. recovery_a or recovery_b
 fastboot reboot recovery
-# khôi phục:
-fastboot flash recovery_b stock/recovery.img
 ```
 
-## Đã kiểm chứng trên máy thật (2026-12-24)
+To restore stock recovery:
 
-- Boot vào TWRP ổn định, giao diện hiển thị, cảm ứng hoạt động, độ sáng đúng thang `panel0-backlight` (max 16383).
-- Giải mã `/data` bằng PIN khoá màn hình thành công (FBE v2/wrappedkey qua KeyMint + Gatekeeper + Weaver eSE).
-- `touch_report`, `vibratorfeature`, `weaver`, `secure_element`, `keymint`, `gatekeeper`, `qseecomd` đều chạy ổn định.
-- Wi‑Fi trong TWRP đang tắt (chưa xác định module `qca_cld3_*` của darwin).
-- Branding TWRP tuỳ chỉnh đã xác minh trực tiếp trên máy: splash hiển thị chữ **TWRP** (thay cho YARP của GUI2 gốc) kèm dòng **"Build for darwin by HieuDuongIT"**, tiêu đề màn hình chính cũng là "TWRP". Ảnh chữ được tạo bởi `patches/gui2-splash/gen_twrp_splash.py` và áp dụng mỗi lần build bởi `scripts/vm-apply-twrp-branding.sh` (được gọi từ `vm-build-twrp.sh`); kiểm tra nhanh bằng `strings system/lib64/libgui2.so | grep -c YARP` phải bằng 0.
+```bash
+fastboot flash recovery_<slot> stock_recovery.img
+```
+
+### Verified Status
+
+- [x] Boot, Display, Backlight (`panel0-backlight`)
+- [x] Touch (`touch_report`) & Vibrator (`vibratorfeature`)
+- [x] `/data` Decryption (FBE v2 / wrappedkey via KeyMint + Gatekeeper + Thales eSE Weaver)
+- [x] ADB, MTP, Sideload, Fastbootd, Flashing, USB-OTG
+- [ ] Wi-Fi in TWRP (disabled for now)
+
+---
+
+<a name="tiếng-việt"></a>
+## Tiếng Việt
+
+Bộ script build, branding TWRP tuỳ chỉnh (`Build for darwin by HieuDuongIT`) và device tree TWRP 16.0 cho **POCO X8s** (`darwin`, mã máy `2609CPC5FG`).
+
+- **Tải file `.img` đã build sẵn:** [GitHub Releases](https://github.com/hieuduongt/twrp-darwin/releases)
+- **Device tree TWRP tách riêng:** [hieuduongt/twrp_device_xiaomi_darwin](https://github.com/hieuduongt/twrp_device_xiaomi_darwin) (`twrp-16.0`)
+- **Device tree AOSP / petalOS:** [hieuduongt/android_device_xiaomi_darwin](https://github.com/hieuduongt/android_device_xiaomi_darwin) (`petal-23.2`)
+
+### Thông số thiết bị
+
+| Mục | Chi tiết |
+|---|---|
+| SoC | Qualcomm Snapdragon SM7750 (nền tảng `sun`, biến thể vendor `kera`) |
+| ROM gốc tham chiếu | Android 16 / HyperOS 3 (`OS3.0.308.0.WETMIXM`), vendor SDK 35 |
+| Kernel | GKI `6.6.118-android15-8` |
+| Phân vùng | A/B, Virtual A/B (nén LZ4), dynamic `super` (13.690.208.256 byte) |
+| Recovery | Phân vùng `recovery` riêng 100 MB, header v4, chỉ chứa ramdisk |
+| Mã hoá | FBE v2 + metadata, wrappedkey, KeyMint QTI + Weaver/StrongBox Thales eSE |
+| Màn hình | 1220×2656, 520 dpi, `panel0-backlight` (max 16383) |
+| Cảm ứng | Synaptics THP (`synaptics_tcm2.ko`, `xiaomi_touch.ko`) |
+| Rung | `fs3002_haptic.ko` + `qcom-hv-haptics.ko` |
+
+### Cấu trúc thư mục
+
+- `device/xiaomi/darwin/` — Device tree TWRP (đồng bộ sang [twrp_device_xiaomi_darwin](https://github.com/hieuduongt/twrp_device_xiaomi_darwin))
+- `patches/gui2-splash/` — Bộ tạo splash TWRP (`Build for darwin by HieuDuongIT`)
+- `scripts/vm-sync-twrp.sh` — Sync source [TWRP-Test/platform_manifest_twrp_aosp](https://github.com/TWRP-Test/platform_manifest_twrp_aosp) (`twrp-16.0`)
+- `scripts/vm-apply-twrp-branding.sh` — Đổi branding GUI2 từ YARP sang TWRP
+- `scripts/vm-build-twrp.sh` — Chép device tree vào source, áp dụng branding và build `recovery.img`
+
+### Hướng dẫn Build
+
+```bash
+bash scripts/vm-sync-twrp.sh   # chỉ cần chạy lần đầu
+bash scripts/vm-build-twrp.sh
+```
+
+### Hướng dẫn Flash
+
+Yêu cầu đã mở khoá bootloader. Flash vào phân vùng `recovery` của slot đang chạy:
+
+```bash
+adb reboot bootloader
+fastboot getvar current-slot
+fastboot flash recovery_<slot> twrp-darwin-20261224-0251.img   # ví dụ recovery_a hoặc recovery_b
+fastboot reboot recovery
+```
+
+Khôi phục recovery gốc:
+
+```bash
+fastboot flash recovery_<slot> stock_recovery.img
+```
+
+### Trạng thái đã kiểm chứng trên máy thật
+
+- [x] Boot ổn định, hiển thị, chỉnh độ sáng (`panel0-backlight`)
+- [x] Cảm ứng (`touch_report`) & rung (`vibratorfeature`)
+- [x] Giải mã `/data` bằng PIN/mật khẩu (FBE v2/wrappedkey qua KeyMint + Gatekeeper + Weaver eSE)
+- [x] ADB, MTP, Sideload, Fastbootd, Flashing, USB-OTG
+- [ ] Wi-Fi trong TWRP (hiện đang tắt)
